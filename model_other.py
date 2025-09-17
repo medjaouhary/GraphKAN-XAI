@@ -94,3 +94,32 @@ class MLP(torch.nn.Module):
         x = self.lin3(x)
 
         return x
+
+class MLPMixer(nn.Module):
+    def __init__(self):
+        super(MLPMixer, self).__init__()
+        self.norm1 = nn.LayerNorm(64)
+        self.mlp1 = nn.Sequential(
+            nn.Linear(64, 128),
+            nn.GELU(),
+            nn.Dropout(0.1),
+            nn.Linear(128, 64)
+        )
+        self.norm2 = nn.LayerNorm(64)
+        self.mlp2 = nn.Sequential(
+            nn.Linear(64, 32),
+            nn.GELU(),
+            nn.Dropout(0.1),
+            nn.Linear(32, 1)
+        )
+
+    def forward(self, x):  # x : [batch_size, 64]
+        residual = x
+        x = self.norm1(x)
+        x = self.mlp1(x)
+        x = x + residual
+
+        x = self.norm2(x)
+        x = self.mlp2(x)
+
+        return x  # [batch_size, 1]
